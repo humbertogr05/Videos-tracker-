@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Videos Tracker">
+<meta name="theme-color" content="#f5f6f8">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f1115'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
+<title>Videos Tracker</title>
+<style>
+  :root{
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --border:#e2e5ea;
+    --text:#1a1d21;
+    --muted:#8a8f98;
+    --green:#2e7d46;
+    --green-bg:#e6f4ea;
+    --gray:#eef0f3;
+    --accent:#4c8bf5;
+    --danger:#c0392b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{overflow-x:hidden;max-width:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:14px;
+    padding-bottom:100px;
+    width:100%;
+  }
+  .wrap{max-width:640px;margin:0 auto;width:100%;}
+  header h1{font-size:19px;margin:0 0 12px;font-weight:700;text-align:center;}
+
+  .howto{
+    display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted);
+    margin-bottom:14px;padding:10px 12px;background:var(--card);border:1px solid var(--border);
+    border-radius:10px;
+  }
+  .howto b{color:var(--text);}
+
+  .stats{display:flex;gap:8px;margin-bottom:14px;}
+  .stat{
+    flex:1;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:10px;
+    padding:8px 4px;text-align:center;
+  }
+  .stat b{display:block;font-size:16px;}
+  .stat span{font-size:10px;color:var(--muted);}
+
+  .list{display:flex;flex-direction:column;gap:8px;}
+
+  .item{
+    background:var(--card);border:1px solid var(--border);border-radius:9px;padding:7px 8px;
+    max-width:100%;box-shadow:0 1px 2px rgba(0,0,0,0.04);
+  }
+  .item-top{
+    display:flex;align-items:center;gap:5px;margin-bottom:5px;min-width:0;
+  }
+  .item-name{
+    flex:1;min-width:0;background:transparent;border:none;color:var(--text);font-size:12px;font-weight:600;
+    padding:2px 2px;border-bottom:1px solid transparent;
+  }
+  .item-name:focus{outline:none;border-bottom:1px solid var(--accent);}
+  .item-date{font-size:9px;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+  .del-btn{
+    background:var(--gray);border:none;color:var(--muted);font-size:12px;cursor:pointer;
+    width:20px;height:20px;border-radius:6px;line-height:1;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  .stages{display:flex;gap:4px;}
+  .stage{
+    flex:1;min-width:0;padding:5px 2px;border-radius:6px;border:1px solid var(--border);
+    display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;
+    background:var(--gray);transition:transform .06s ease;
+  }
+  .stage:active{transform:scale(0.96);}
+  .stage .icon{font-size:12px;}
+  .stage .lbl{font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);}
+  .stage.done{background:var(--green-bg);border-color:var(--green);}
+  .stage.done .lbl{color:var(--green);}
+
+  .progress-bar{height:3px;border-radius:2px;background:var(--gray);margin-top:6px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--green);transition:width .2s ease;}
+
+  .banner{
+    display:none;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;
+    margin-bottom:10px;font-size:12px;line-height:1.4;
+  }
+  .banner.show{display:flex;}
+  .banner.warn{background:#fff4e5;border:1px solid #f0c36d;color:#8a5a00;}
+  .banner.danger{background:#fdeceb;border:1px solid #e8a49e;color:#a0362b;}
+  .banner .icon{font-size:15px;flex-shrink:0;}
+
+  .fab{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--accent);color:#fff;border:none;border-radius:999px;
+    padding:14px 26px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(76,139,245,0.4);
+    cursor:pointer;
+  }
+  .fab:active{transform:translateX(-50%) scale(0.96);}
+
+  .toast{
+    position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#1a1d21;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;
+    display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px rgba(0,0,0,0.25);
+    opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+  .toast button{background:none;border:none;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>🎬 Videos Tracker</h1></header>
+
+  <div class="howto">
+    <div><b>👉 Toca "+ Nuevo vídeo"</b> → crea una entrada nueva (Día N, editable)</div>
+    <div><b>👉 Toca el nombre</b> → lo renombras como quieras</div>
+    <div><b>👉 Toca cada etapa</b> → Grabado / Editado / Subido</div>
+    <div>🧹 Los vídeos 100% completos se borran solos a los 7 días</div>
+  </div>
+
+  <div class="banner danger" id="bannerPendiente">
+    <span class="icon">🔴</span>
+    <span id="bannerPendienteMsg"></span>
+  </div>
+  <div class="banner warn" id="bannerBuffer">
+    <span class="icon">⚠️</span>
+    <span id="bannerBufferMsg"></span>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="list" id="list"></div>
+  <div class="empty-msg" id="emptyMsg" style="display:none;">Todavía no has añadido ningún vídeo.</div>
+</div>
+
+<button class="fab" id="addBtn">+ Nuevo vídeo</button>
+<div class="toast" id="toast">
+  <span id="toastMsg"></span>
+  <button id="toastUndo">Deshacer</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'videos-tracker-data';
+let videos = []; // [{id, name, date, grabado, editado, subido}]
+
+const START_DAY = 19;
+const listEl = document.getElementById('list');
+const statsEl = document.getElementById('stats');
+const emptyMsgEl = document.getElementById('emptyMsg');
+const toastEl = document.getElementById('toast');
+const toastMsgEl = document.getElementById('toastMsg');
+const toastUndoEl = document.getElementById('toastUndo');
+const bannerPendienteEl = document.getElementById('bannerPendiente');
+const bannerPendienteMsgEl = document.getElementById('bannerPendienteMsg');
+const bannerBufferEl = document.getElementById('bannerBuffer');
+const bannerBufferMsgEl = document.getElementById('bannerBufferMsg');
+let lastDeleted = null;
+let lastDeletedIndex = null;
+let toastTimer = null;
+
+function fmtDate(iso){
+  const d = new Date(iso);
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  return `${dd}/${mm}`;
+}
+
+async function loadData(){
+  try{
+    if(window.storage && typeof window.storage.get === 'function'){
+      const res = await window.storage.get(STORAGE_KEY, false);
+      videos = res ? JSON.parse(res.value) : [];
+      return;
+    }
+  }catch(e){ /* seguimos con localStorage */ }
+
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    videos = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    videos = [];
+  }
+}
+
+async function saveData(){
+  try{
+    if(window.storage && typeof window.storage.set === 'function'){
+      await window.storage.set(STORAGE_KEY, JSON.stringify(videos), false);
+      return;
+    }
+  }catch(e){ /* seguimos con localStorage */ }
+
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(videos));
+  }catch(e){
+    console.error('Error guardando', e);
+  }
+}
+
+function nextDayNumber(){
+  let max = START_DAY - 1;
+  videos.forEach(v => {
+    const m = v.name.match(/^Día (\d+)$/i);
+    if(m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return max + 1;
+}
+
+function addVideo(){
+  const n = nextDayNumber();
+  videos.unshift({
+    id: 'v' + Date.now(),
+    name: `Día ${n}`,
+    date: new Date().toISOString(),
+    grabado: false,
+    editado: false,
+    subido: false
+  });
+  saveData();
+  render();
+}
+
+function toggleStage(id, stage){
+  const v = videos.find(v => v.id === id);
+  if(!v) return;
+  v[stage] = !v[stage];
+  saveData();
+  render();
+}
+
+function renameVideo(id, newName){
+  const v = videos.find(v => v.id === id);
+  if(!v) return;
+  v.name = newName.trim() || v.name;
+  saveData();
+}
+
+function deleteVideo(id){
+  const idx = videos.findIndex(v => v.id === id);
+  if(idx === -1) return;
+  lastDeleted = videos[idx];
+  lastDeletedIndex = idx;
+  videos.splice(idx, 1);
+  saveData();
+  render();
+  showToast(`"${lastDeleted.name}" eliminado`);
+}
+
+function undoDelete(){
+  if(!lastDeleted) return;
+  videos.splice(lastDeletedIndex, 0, lastDeleted);
+  lastDeleted = null;
+  saveData();
+  render();
+  hideToast();
+}
+
+function showToast(msg){
+  clearTimeout(toastTimer);
+  toastMsgEl.textContent = msg;
+  toastEl.classList.add('show');
+  toastTimer = setTimeout(hideToast, 5000);
+}
+
+function hideToast(){
+  toastEl.classList.remove('show');
+}
+
+function cleanupOldCompleted(){
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const before = videos.length;
+  videos = videos.filter(v => {
+    const completo = v.grabado && v.editado && v.subido;
+    const antiguo = (now - new Date(v.date).getTime()) > sevenDaysMs;
+    return !(completo && antiguo);
+  });
+  if(videos.length !== before) saveData();
+}
+
+function isToday(iso){
+  const d = new Date(iso);
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+}
+
+function updateBanners(){
+  // Aviso 1: vídeo listo (grabado+editado) de un día anterior que sigue sin subir
+  const pendiente = videos.find(v => v.grabado && v.editado && !v.subido && !isToday(v.date));
+  if(pendiente){
+    bannerPendienteMsgEl.textContent = `Tienes "${pendiente.name}" listo desde hace días y todavía sin subir.`;
+    bannerPendienteEl.classList.add('show');
+  } else {
+    bannerPendienteEl.classList.remove('show');
+  }
+
+  // Aviso 2: antes de subir necesitas 3 días en reserva (aún sin subir) y 1 vídeo grabado en reserva
+  const enReserva = videos.filter(v => !v.subido).length;
+  const bufferGrabados = videos.filter(v => v.grabado && !v.subido).length;
+  const faltantes = [];
+  if(enReserva < 3) faltantes.push(`te faltan días en reserva sin subir (tienes ${enReserva}/3)`);
+  if(bufferGrabados < 1) faltantes.push('no tienes ningún vídeo grabado en reserva para mañana');
+  if(faltantes.length > 0){
+    bannerBufferMsgEl.textContent = `Antes de subir: ${faltantes.join(' y ')}.`;
+    bannerBufferEl.classList.add('show');
+  } else {
+    bannerBufferEl.classList.remove('show');
+  }
+}
+
+const STAGE_DEFS = [
+  { key: 'grabado', icon: '🎥', label: 'Grabado' },
+  { key: 'editado', icon: '✂️', label: 'Editado' },
+  { key: 'subido',  icon: '⬆️', label: 'Subido' },
+];
+
+function render(){
+  updateBanners();
+
+  // Stats
+  const total = videos.length;
+  const completos = videos.filter(v => v.grabado && v.editado && v.subido).length;
+  const pendientes = total - completos;
+  const subidos = videos.filter(v => v.subido).length;
+
+  statsEl.innerHTML = `
+    <div class="stat"><b>${total}</b><span>Total</span></div>
+    <div class="stat"><b style="color:var(--green)">${completos}</b><span>Completos</span></div>
+    <div class="stat"><b style="color:var(--accent)">${pendientes}</b><span>Pendientes</span></div>
+    <div class="stat"><b>${subidos}</b><span>Subidos</span></div>
+  `;
+
+  if(total === 0){
+    listEl.innerHTML = '';
+    emptyMsgEl.style.display = 'block';
+    return;
+  }
+  emptyMsgEl.style.display = 'none';
+
+  listEl.innerHTML = videos.map(v => {
+    const doneCount = STAGE_DEFS.filter(s => v[s.key]).length;
+    const pct = Math.round((doneCount / 3) * 100);
+    const stagesHtml = STAGE_DEFS.map(s => `
+      <div class="stage ${v[s.key] ? 'done' : ''}" data-id="${v.id}" data-stage="${s.key}">
+        <span class="icon">${s.icon}</span>
+        <span class="lbl">${s.label}</span>
+      </div>
+    `).join('');
+
+    return `
+      <div class="item">
+        <div class="item-top">
+          <input class="item-name" value="${v.name.replace(/"/g,'&quot;')}" data-id="${v.id}" />
+          <span class="item-date">${fmtDate(v.date)}</span>
+          <button class="del-btn" data-id="${v.id}" title="Eliminar">✕</button>
+        </div>
+        <div class="stages">${stagesHtml}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.stage').forEach(el => {
+    el.addEventListener('click', () => toggleStage(el.dataset.id, el.dataset.stage));
+  });
+  document.querySelectorAll('.item-name').forEach(el => {
+    el.addEventListener('blur', () => renameVideo(el.dataset.id, el.value));
+  });
+  document.querySelectorAll('.del-btn').forEach(el => {
+    el.addEventListener('click', () => deleteVideo(el.dataset.id));
+  });
+}
+
+document.getElementById('addBtn').addEventListener('click', addVideo);
+toastUndoEl.addEventListener('click', undoDelete);
+
+(async function init(){
+  render(); // pinta de inmediato, aunque el storage falle o tarde
+  try{
+    await loadData();
+    cleanupOldCompleted();
+    render();
+  }catch(e){
+    console.error('No se pudieron cargar datos guardados', e);
+  }
+})();
+</script>
+</body>
+</html>
